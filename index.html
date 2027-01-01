@@ -1,1 +1,96 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FairCap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <header>
+      <div class="brand">FAIRCAP / RESEARCH</div>
+      <h1>محطة تقييم العملات</h1>
+      <p>منصة تحليل وتقييم العملات الرقمية</p>
+    </header>
+
+    <section class="card">
+      <h2>بيانات العملة</h2>
+
+      <div class="grid">
+        <div>
+          <label>الرمز</label>
+          <input id="symbol" value="BTW">
+        </div>
+
+        <div>
+          <label>السعر بالدولار</label>
+          <input id="price" type="number" value="0.069">
+        </div>
+
+        <div>
+          <label>المعروض المتداول</label>
+          <input id="circulating" type="number" value="3110000000">
+        </div>
+
+        <div>
+          <label>إجمالي المعروض</label>
+          <input id="total" type="number" value="10000000000">
+        </div>
+
+        <div>
+          <label>TVL بالدولار</label>
+          <input id="tvl" type="number" value="23430000">
+        </div>
+
+        <div>
+          <label>الإيرادات السنوية</label>
+          <input id="revenue" type="number" value="0">
+        </div>
+      </div>
+
+      <button id="calculate">احسب المؤشرات</button>
+    </section>
+
+    <section class="card">
+      <h2 id="resultTitle">نتائج BTW</h2>
+
+      <div class="grid">
+        <div class="metric">
+          <span>Market Cap</span>
+          <strong id="marketCap">—</strong>
+        </div>
+
+        <div class="metric">
+          <span>FDV</span>
+          <strong id="fdv">—</strong>
+        </div>
+
+        <div class="metric">
+          <span>المعروض المتداول %</span>
+          <strong id="floatPct">—</strong>
+        </div>
+
+        <div class="metric">
+          <span>Market Cap / TVL</span>
+          <strong id="mcapTvl">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ملاحظات FairCap</h2>
+      <p id="warning">
+        هذه حسابات أولية وليست قيمة عادلة للعملة.
+      </p>
+    </section>
+
+    <footer>FairCap Prototype v0.1</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
