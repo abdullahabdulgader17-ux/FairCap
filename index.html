@@ -1,178 +1,49 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <title>FairCap — Crypto Valuation Research</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FairCap | Crypto valuation research</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="FairCap">
-      <span class="brand-mark">F</span><span>FAIR<span class="accent">CAP</span></span>
-    </a>
-    <div class="top-actions">
-      <span class="version">v0.5</span>
-      <button id="themeBtn" class="ghost small" type="button">الوضع الفاتح</button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="hero">
-      <div>
-        <div class="eyebrow">INDEPENDENT CRYPTO RESEARCH</div>
-        <h1>تقييم العملات الرقمية</h1>
-      </div>
-      <div class="hero-note"><span class="pulse"></span> FAIRCAP RESEARCH</div>
-    </section>
-
-    <section class="coin-directory panel" aria-label="دليل العملات">
-      <div class="section-head directory-head">
-        <div><div class="eyebrow">50 ASSETS</div><h2>اختر العملة</h2></div>
-        <div class="directory-tools"><label class="search-wrap"><span>بحث</span><input id="coinSearch" type="search" placeholder="اسم العملة أو الرمز"></label><button id="refreshMarketBtn" class="primary" type="button">تحديث الأسعار</button></div>
-      </div>
-      <div id="chainFilters" class="chain-filters" aria-label="تصفية حسب الشبكة"></div>
-      <div class="directory-meta"><span id="coinCount">50 عملة</span><span id="marketStatus" role="status">بيانات السوق لم تُحمّل بعد</span></div>
-      <div id="coinGrid" class="coin-grid"></div><details class="license-note"><summary>مصدر البيانات والترخيص</summary><p>بيانات السوق من CoinPaprika. تحقق من شروط الترخيص قبل الاستخدام التجاري أو عرض البيانات للعامة. <a href="https://coinpaprika.com/api/pricing" target="_blank" rel="noopener">تفاصيل الخطط</a>.</p></details>
-    </section>
-
-    <nav class="tabs" aria-label="أقسام المنصة">
-      <button class="tab active" data-tab="valuation">تقييم القيمة السوقية</button>
-      <button class="tab" data-tab="chart">المخطط</button>
-      <button class="tab" data-tab="tokenomics">Tokenomics</button>
-      <button class="tab" data-tab="saved">المحفوظات <span id="savedCount">0</span></button>
-    </nav>
-
-    <section id="valuation" class="tab-panel active">
-      <div class="section-head">
-        <div><div class="eyebrow">01 / MARKET DATA</div><h2>بيانات العملة</h2></div>
-        <div class="actions">
-          <button id="loadBTW" class="secondary" type="button">قالب BTW</button>
-          <button id="resetBtn" class="ghost" type="button">مسح</button>
-        </div>
-      </div>
-
-      <div class="layout">
-        <div class="panel">
-          <h3>البيانات الأساسية</h3>
-          <div class="field-grid">
-            <label class="wide">اسم العملة / المشروع<input id="coinName" value="BTW — Bitway" placeholder="مثال: Bitway"></label>
-            <label>الرمز<input id="symbol" value="BTW" placeholder="BTC"></label>
-            <label>الشبكة / السلسلة<input id="chain" value="BNB Chain" placeholder="Ethereum"></label>
-            <label>السعر بالدولار<input id="price" type="number" min="0" step="any" placeholder="0.00"></label>
-            <label>المعروض المتداول<input id="circulating" type="number" min="0" step="any" value="3110000000"></label>
-            <label>إجمالي المعروض<input id="total" type="number" min="0" step="any" value="10000000000"></label>
-            <label>القيمة المقفلة TVL ($)<input id="tvl" type="number" min="0" step="any" placeholder="مثال: 23000000"></label>
-            <label>إيرادات المشروع السنوية ($)<input id="revenue" type="number" min="0" step="any" placeholder="أدخل إيراداً سنوياً موثقاً"></label>
-            <label>إيراد حاملي الرمز سنوياً ($)<input id="holderRevenue" type="number" min="0" step="any" placeholder="0 إذا لا يوجد"></label>
-            <label>حجم التداول اليومي ($)<input id="volume" type="number" min="0" step="any" placeholder="اختياري"></label>
-            <label>السيولة المتاحة ($)<input id="liquidity" type="number" min="0" step="any" placeholder="اختياري"></label>
-          </div>
-          <div class="field-grid compact">
-            <label class="wide">مصدر البيانات
-              <select id="sourceType">
-                <option value="manual">مدخلة يدوياً — لم يتم التحقق</option>
-                <option value="aggregator">من منصة بيانات — تحتاج مراجعة</option>
-                <option value="onchain">تم التحقق منها على السلسلة</option>
-              </select>
-            </label>
-            <label class="wide">رابط المصدر / ملاحظة<input id="sourceNote" placeholder="ضع رابطاً أو اسم المصدر وتاريخ البيانات"></label>
-          </div>
-          <p class="hint">السعر والقيمة السوقية والحجم والمعروض تُجلب من CoinPaprika عند طلب التحديث. TVL والإيرادات وبيانات حاملي الرمز تحتاج إدخالاً ومصادر مستقلة.</p>
-          <div id="validation" class="validation" role="status"></div>
-          <div class="button-row">
-            <button id="calculateBtn" class="primary" type="button">احسب</button>
-            <button id="saveBtn" class="secondary" type="button">حفظ</button>
-            <button id="exportBtn" class="ghost" type="button">تصدير</button>
-          </div>
-        </div>
-
-        <aside class="panel summary-panel">
-          <div class="eyebrow">FAIRCAP SNAPSHOT</div>
-          <h3 id="summaryName">BTW — Bitway</h3>
-          <div class="status-line"><span class="status-dot"></span><span id="dataStatus">بيانات غير متحقق منها</span></div>
-          <div class="metric big"><span>القيمة السوقية Market Cap</span><strong id="marketCap">—</strong></div>
-          <div class="metric"><span>التقييم الكامل FDV</span><strong id="fdv">—</strong></div>
-          <div class="metric"><span>المعروض المتداول</span><strong id="circPct">—</strong></div>
-          <div class="metric"><span>Market Cap / TVL</span><strong id="mcapTvl">—</strong></div>
-          <div class="metric"><span>إيراد حاملي الرمز</span><strong id="holderCapture">—</strong></div>
-          <div class="confidence">
-            <div class="confidence-head"><span>اكتمال البيانات</span><strong id="confidence">—</strong></div>
-            <div class="bar"><span id="confidenceBar"></span></div>
-            <small>هذه درجة اكتمال المدخلات وليست ضماناً لصحة التقييم.</small>
-          </div>
-        </aside>
-      </div>
-
-      <div class="section-head results-head">
-        <div><div class="eyebrow">02 / VALUATION MODEL</div><h2>القيمة التقديرية</h2></div>
-        <span class="muted">تقدير مشروط بالمدخلات والمضاعفات</span>
-      </div>
-      <div class="panel model-panel">
-        <div class="field-grid multiples">
-          <label>مضاعف الإيرادات — متحفظ<input id="lowMultiple" type="number" min="0" step="0.1" value="5"></label>
-          <label>مضاعف الإيرادات — متوسط<input id="midMultiple" type="number" min="0" step="0.1" value="10"></label>
-          <label>مضاعف الإيرادات — متفائل<input id="highMultiple" type="number" min="0" step="0.1" value="20"></label>
-        </div>
-        <p class="hint">المضاعفات أعلاه افتراضات يدوية قابلة للتعديل وليست متوسطات سوقية مثبتة. لا يصدر النموذج قيمة عادلة إذا لم تدخل إيرادات سنوية.</p>
-        <div class="scenario-grid">
-          <article class="scenario"><span>متحفظ</span><strong id="lowValue">—</strong><small id="lowGap">أدخل الإيرادات أولاً</small></article>
-          <article class="scenario featured"><span>متوسط</span><strong id="midValue">—</strong><small id="midGap">أدخل الإيرادات أولاً</small></article>
-          <article class="scenario"><span>متفائل</span><strong id="highValue">—</strong><small id="highGap">أدخل الإيرادات أولاً</small></article>
-        </div>
-        <div class="disclaimer" id="modelNote">هذه السيناريوهات ليست توصية تداول، ولا تمثل قيمة عادلة موثوقة دون التحقق من الإيرادات والمضاعفات ومقارنة مشاريع مماثلة.</div>
-      </div>
-    </section>
-
-    <section id="chart" class="tab-panel">
-      <div class="section-head chart-head">
-        <div>
-          <div class="eyebrow">LIVE PRICE CHART</div>
-          <h2 id="chartTitle">مخطط العملة</h2>
-        </div>
-        <span class="muted" id="chartSymbol">اختر عملة لعرض مخططها</span>
-      </div>
-      <div class="panel chart-panel">
-        <div class="chart-toolbar">
-          <div class="chart-coin"><strong id="chartCoinName">—</strong><span id="chartCoinPrice">السعر: —</span></div>
-          <span class="chart-provider">TradingView</span>
-        </div>
-        <div class="chart-frame-wrap" id="chartFrameWrap">
-          <div class="chart-empty" id="chartEmpty">ابحث عن عملة من القائمة ثم اخترها لعرض مخطط السعر.</div>
-        </div>
-        <p class="chart-footnote">المخطط مقدم من TradingView وقد يتأخر أو لا يتوفر لبعض أزواج التداول. اختر زوج Binance إذا كان متاحاً.</p>
-      </div>
-    </section>
-
-    <section id="tokenomics" class="tab-panel">
-      <div class="section-head"><div><div class="eyebrow">03 / TOKENOMICS</div><h2>Tokenomics</h2></div></div>
-      <div class="panel">
-        <div class="field-grid">
-          <label>نسبة الفريق من المعروض %<input id="teamPct" type="number" min="0" max="100" step="any" placeholder="مثال: 20"></label>
-          <label>نسبة المستثمرين %<input id="investorPct" type="number" min="0" max="100" step="any" placeholder="مثال: 16.33"></label>
-          <label>نسبة المجتمع %<input id="communityPct" type="number" min="0" max="100" step="any" placeholder="مثال: 26.67"></label>
-          <label>نسبة النظام البيئي %<input id="ecosystemPct" type="number" min="0" max="100" step="any" placeholder="مثال: 20"></label>
-          <label>أكبر 10 محافظ %<input id="top10Pct" type="number" min="0" max="100" step="any" placeholder="اختياري"></label>
-          <label>كمية فتح قريبة (30 يوماً)<input id="unlockAmount" type="number" min="0" step="any" placeholder="اختياري"></label>
-          <label>أيام حتى الفتح<input id="unlockDays" type="number" min="0" step="1" placeholder="اختياري"></label>
-        </div>
-        <div class="button-row"><button id="tokenomicsBtn" class="primary" type="button">تحليل</button></div>
-        <div id="tokenomicsResult" class="analysis-result">أدخل البيانات ثم اضغط تحليل Tokenomics.</div>
-      </div>
-    </section>
-
-    <section id="saved" class="tab-panel">
-      <div class="section-head"><div><div class="eyebrow">04 / WATCHLIST</div><h2>العملات المحفوظة</h2></div><button id="clearSaved" class="ghost" type="button">حذف الكل</button></div>
-      <div id="savedList" class="saved-list"><div class="empty">لا توجد عملات محفوظة بعد.</div></div>
-    </section>
-
-    <footer>
-      <strong>FairCap</strong> · Research, not financial advice.
-      <span>بيانات السوق: <a href="https://coinpaprika.com" target="_blank" rel="noopener">Powered by CoinPaprika</a>. الحفظ محلي في المتصفح.</span>
-    </footer>
-  </main>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
+<header class="topbar"><a class="brand" href="#view-markets">FairCap</a><nav class="tabs" aria-label="Sections"><button type="button" class="tab" data-tab="markets">Markets</button><button type="button" class="tab" data-tab="valuation">Valuation</button><button type="button" class="tab" data-tab="chart">Chart</button><button type="button" class="tab" data-tab="tokenomics">Tokenomics</button><button type="button" class="tab" data-tab="saved">Saved <span id="savedCount">0</span></button></nav><button id="themeBtn" type="button">Light mode</button></header>
+<main>
+<section id="markets" class="tab-panel">
+<div class="head"><div><h1>Markets</h1><p>Select an asset to view its chart and market data.</p></div><button id="refreshMarketBtn" class="primary" type="button">Refresh prices</button></div>
+<input id="coinSearch" type="search" placeholder="Search by name or symbol" aria-label="Search assets">
+<div id="chainFilters" class="chips" aria-label="Filter by network"></div>
+<div class="meta"><span id="coinCount"></span><span id="marketStatus" role="status">Prices not loaded</span></div>
+<div class="table"><div class="row table-head"><span>Asset</span><span>Network</span><span>Price</span><span>24h</span></div><div id="coinGrid"></div></div>
+</section>
+<section id="valuation" class="tab-panel">
+<div class="head"><h1>Valuation</h1><div class="buttons"><button id="loadBTW" type="button">Load BTW example</button><button id="resetBtn" type="button">Clear</button></div></div>
+<div class="layout">
+<div class="panel"><div class="fields">
+<label>Asset name<input id="coinName" placeholder="e.g. Bitway"></label><label>Symbol<input id="symbol" placeholder="BTC" autocapitalize="characters"></label>
+<label>Network<input id="chain" placeholder="Ethereum"></label><label>Price (USD)<input id="price" type="number" inputmode="decimal" min="0" step="any" placeholder=""></label><label>Circulating supply<input id="circulating" type="number" inputmode="decimal" min="0" step="any" placeholder=""></label><label>Total supply<input id="total" type="number" inputmode="decimal" min="0" step="any" placeholder=""></label><label>Total value locked (USD)<input id="tvl" type="number" inputmode="decimal" min="0" step="any" placeholder=""></label><label>Annual revenue (USD)<input id="revenue" type="number" inputmode="decimal" min="0" step="any" placeholder=""></label><label>Annual revenue to holders (USD)<input id="holderRevenue" type="number" inputmode="decimal" min="0" step="any" placeholder=""></label><label>24h volume (USD)<input id="volume" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Available liquidity (USD)<input id="liquidity" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label>
+<label>Data source<select id="sourceType"><option value="manual">Entered manually</option><option value="aggregator">Data provider</option><option value="onchain">Verified on-chain</option></select></label>
+<label>Source link or note<input id="sourceNote" placeholder="Source and date"></label></div>
+<div id="validation" class="validation" role="status"></div>
+<div class="buttons"><button id="calculateBtn" class="primary" type="button">Calculate</button><button id="saveBtn" type="button">Save</button><button id="exportBtn" type="button">Export CSV</button></div></div>
+<aside class="panel"><h2 id="summaryName">No asset selected</h2><p id="dataStatus"></p><div class="metric"><span>Market cap</span><strong id="marketCap">—</strong></div><div class="metric"><span>Fully diluted value</span><strong id="fdv">—</strong></div><div class="metric"><span>Supply in circulation</span><strong id="circPct">—</strong></div><div class="metric"><span>Market cap / TVL</span><strong id="mcapTvl">—</strong></div><div class="metric"><span>Revenue to holders</span><strong id="holderCapture">—</strong></div>
+<div class="metric"><span>Data completeness</span><strong id="confidence">—</strong></div><div class="bar"><span id="confidenceBar"></span></div><p>Measures how much was entered, not accuracy.</p></aside>
+</div>
+<h2>Revenue scenarios</h2>
+<div class="panel"><div class="fields three"><label>Conservative multiple<input id="lowMultiple" type="number" inputmode="decimal" min="0" step="0.1" value="5"></label><label>Base multiple<input id="midMultiple" type="number" inputmode="decimal" min="0" step="0.1" value="10"></label><label>Optimistic multiple<input id="highMultiple" type="number" inputmode="decimal" min="0" step="0.1" value="20"></label></div><div class="scenarios"><div class="scenario"><span>Conservative</span><strong id="lowValue">—</strong><small id="lowGap">Enter price and revenue</small></div><div class="scenario"><span>Base</span><strong id="midValue">—</strong><small id="midGap">Enter price and revenue</small></div><div class="scenario"><span>Optimistic</span><strong id="highValue">—</strong><small id="highGap">Enter price and revenue</small></div></div><p id="modelNote"></p></div>
+</section>
+<section id="chart" class="tab-panel">
+<div class="head"><div><h1 id="chartTitle">Price chart</h1><p id="chartSymbol">Select an asset from Markets</p></div><button type="button" class="primary" onclick="location.hash='view-valuation'">Open valuation</button></div>
+<div class="meta"><strong id="chartCoinName"></strong><span id="chartCoinPrice"></span></div>
+<div id="chartFrameWrap" class="chart"><div id="chartEmpty" class="empty">No asset selected.</div></div>
+<p>Chart by TradingView. Some trading pairs may be delayed or unavailable.</p>
+</section>
+<section id="tokenomics" class="tab-panel"><div class="head"><h1>Tokenomics</h1></div><div class="panel"><div class="fields"><label>Team (%)<input id="teamPct" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Investors (%)<input id="investorPct" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Community (%)<input id="communityPct" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Ecosystem (%)<input id="ecosystemPct" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Top 10 wallets (%)<input id="top10Pct" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Tokens unlocking within 30 days<input id="unlockAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label><label>Days until unlock<input id="unlockDays" type="number" inputmode="decimal" min="0" step="any" placeholder="Optional"></label></div><div class="buttons"><button id="tokenomicsBtn" class="primary" type="button">Analyze</button></div><div id="tokenomicsResult" class="result">Enter distribution or unlock data, then select Analyze.</div></div></section>
+<section id="saved" class="tab-panel"><div class="head"><h1>Saved assets</h1><button id="clearSaved" type="button">Delete all</button></div><div id="savedList"></div></section>
+<footer>For research only. Not financial advice. Market data <a href="https://coinpaprika.com" target="_blank" rel="noopener">powered by CoinPaprika</a>; check its <a href="https://coinpaprika.com/api/pricing" target="_blank" rel="noopener">license terms</a> before commercial use. Saved assets stay in this browser.</footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
 </body>
 </html>
