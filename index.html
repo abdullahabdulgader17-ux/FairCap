@@ -13,7 +13,7 @@
       <span class="brand-mark">F</span><span>FAIR<span class="accent">CAP</span></span>
     </a>
     <div class="top-actions">
-      <span class="version">v0.4</span>
+      <span class="version">v0.5</span>
       <button id="themeBtn" class="ghost small" type="button">الوضع الفاتح</button>
     </div>
   </header>
@@ -38,7 +38,8 @@
     </section>
 
     <nav class="tabs" aria-label="أقسام المنصة">
-      <button class="tab active" data-tab="valuation">التقييم</button>
+      <button class="tab active" data-tab="valuation">تقييم القيمة السوقية</button>
+      <button class="tab" data-tab="chart">المخطط</button>
       <button class="tab" data-tab="tokenomics">Tokenomics</button>
       <button class="tab" data-tab="saved">المحفوظات <span id="savedCount">0</span></button>
     </nav>
@@ -121,6 +122,26 @@
           <article class="scenario"><span>متفائل</span><strong id="highValue">—</strong><small id="highGap">أدخل الإيرادات أولاً</small></article>
         </div>
         <div class="disclaimer" id="modelNote">هذه السيناريوهات ليست توصية تداول، ولا تمثل قيمة عادلة موثوقة دون التحقق من الإيرادات والمضاعفات ومقارنة مشاريع مماثلة.</div>
+      </div>
+    </section>
+
+    <section id="chart" class="tab-panel">
+      <div class="section-head chart-head">
+        <div>
+          <div class="eyebrow">LIVE PRICE CHART</div>
+          <h2 id="chartTitle">مخطط العملة</h2>
+        </div>
+        <span class="muted" id="chartSymbol">اختر عملة لعرض مخططها</span>
+      </div>
+      <div class="panel chart-panel">
+        <div class="chart-toolbar">
+          <div class="chart-coin"><strong id="chartCoinName">—</strong><span id="chartCoinPrice">السعر: —</span></div>
+          <span class="chart-provider">TradingView</span>
+        </div>
+        <div class="chart-frame-wrap" id="chartFrameWrap">
+          <div class="chart-empty" id="chartEmpty">ابحث عن عملة من القائمة ثم اخترها لعرض مخطط السعر.</div>
+        </div>
+        <p class="chart-footnote">المخطط مقدم من TradingView وقد يتأخر أو لا يتوفر لبعض أزواج التداول. اختر زوج Binance إذا كان متاحاً.</p>
       </div>
     </section>
 
