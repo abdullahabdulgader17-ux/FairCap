@@ -2,7 +2,16 @@ const $ = id => document.getElementById(id);
 const ids = ['coinName','symbol','chain','price','circulating','total','tvl','revenue','holderRevenue','volume','liquidity','sourceType','sourceNote','teamPct','investorPct','communityPct','ecosystemPct','top10Pct','unlockAmount','unlockDays','lowMultiple','midMultiple','highMultiple'];
 const num = id => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
 const fmt = (n, digits=2) => n === null || !Number.isFinite(n) ? '—' : new Intl.NumberFormat('en-US',{maximumFractionDigits:digits}).format(n);
-const money = n => n === null || !Number.isFinite(n) ? '—' : '$'+fmt(n);
+const money = n => {
+ if(n===null||n===undefined||!Number.isFinite(n))return '—';
+ const a=Math.abs(n),sign=n<0?'-$':'$';
+ if(a>=1e6)return sign+new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(a);
+ if(a>=1||a===0)return sign+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ return sign+a.toLocaleString('en-US',{maximumSignificantDigits:4,maximumFractionDigits:12});
+};
+let view='all',layout='list',sortKey='market_cap',sortDir=-1;
+let favs=new Set(JSON.parse(localStorage.getItem('faircap_favs')||'[]'));
+const previous=new Map();
 let lastCalc = null;
 let toastTimer;
 let marketCache = new Map();
@@ -14,7 +23,7 @@ function tradingViewSymbol(symbol){
  return aliases[String(symbol||'').toUpperCase()]||`${String(symbol||'').toUpperCase()}USDT`;
 }
 function openCoinChart(coin){
- selectedChartCoin=coin;
+ selectedChartCoin=coin;$('chartPick').value=coin.symbol;
  const market=marketCache.get(coin.symbol);
  $('chartTitle').textContent=`${coin.name} chart`;
  $('chartSymbol').textContent=`${coin.symbol} / USDT · Binance`;
@@ -69,7 +78,7 @@ function applyMarketData(coin){
 }
 async function refreshMarketData(){
  if(marketLoading)return;
- marketLoading=true;$('refreshMarketBtn').disabled=true;$('refreshMarketBtn').textContent='Refreshing…';$('marketStatus').textContent='Refreshing…';
+ marketLoading=true;renderDirectory();$('refreshMarketBtn').disabled=true;$('refreshMarketBtn').textContent='Refreshing…';$('marketStatus').textContent='Refreshing…';
  try{
   const response=await fetch('https://api.coinpaprika.com/v1/tickers',{headers:{'Accept':'application/json'},cache:'no-store'});
   if(!response.ok)throw new Error(response.status===429?'Request limit reached (429). Try again later':`Could not load data (HTTP ${response.status})`);
@@ -79,58 +88,65 @@ async function refreshMarketData(){
   COINS.forEach(coin=>{
    const t=matchTickerForCoin(coin,tickers);if(!t)return;
    const usd=t.quotes&&t.quotes.USD;if(!usd)return;
-   next.set(coin.symbol,{id:t.id,price:usd.price??null,market_cap:usd.market_cap??null,volume_24h:usd.volume_24h??null,percent_change_24h:usd.percent_change_24h??null,circulating_supply:t.circulating_supply??null,total_supply:t.total_supply??null,max_supply:t.max_supply??null,last_updated:t.last_updated??null,rank:t.rank??null});matched++;
+   next.set(coin.symbol,{id:t.id,price:usd.price??null,market_cap:usd.market_cap??null,volume_24h:usd.volume_24h??null,percent_change_24h:usd.percent_change_24h??null,percent_change_1h:usd.percent_change_1h??null,percent_change_7d:usd.percent_change_7d??null,circulating_supply:t.circulating_supply??null,total_supply:t.total_supply??null,max_supply:t.max_supply??null,last_updated:t.last_updated??null,rank:t.rank??null});matched++;
   });
-  marketCache=next;marketUpdatedAt=new Date();renderDirectory();
+  previous.clear();marketCache.forEach((m,k)=>previous.set(k,m.price));marketCache=next;marketUpdatedAt=new Date();renderDirectory();
   $('marketStatus').textContent=`${matched} of ${COINS.length} assets updated, ${marketUpdatedAt.toLocaleString('en-US')}`;
   const selected=COINS.find(c=>c.symbol.toUpperCase()===$('symbol').value.trim().toUpperCase());
-  if(selected&&marketCache.has(selected.symbol)){applyMarketData(selected);}
-  toast(`Prices updated`);
+  if(selected&&marketCache.has(selected.symbol)&&$('sourceType').value==='aggregator'){applyMarketData(selected);}
+  renderStats();fillPickers();runTools();
   if(matched<COINS.length)$('marketStatus').textContent+=`. Some assets are not covered.`;
  }catch(error){
   $('marketStatus').textContent='Refresh failed: '+error.message;
   toast('Refresh failed. Try again.');
  }finally{marketLoading=false;$('refreshMarketBtn').disabled=false;$('refreshMarketBtn').textContent='Refresh prices';}
 }
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+const pctText=p=>p===null||p===undefined?'—':(p>0?'+':'')+p.toFixed(2)+'%';
+const pctClass=p=>p>0?'up':p<0?'down':'';
+function renderStats(){
+ const all=[...marketCache.values()];
+ const sum=k=>all.length?all.reduce((a,m)=>a+(m[k]||0),0):null;
+ const up=all.filter(m=>m.percent_change_24h>0).length;
+ const btc=marketCache.get('BTC'),cap=sum('market_cap');
+ [['statCap',money(cap)],['statVol',money(sum('volume_24h'))],['statBtc',btc&&cap?(btc.market_cap/cap*100).toFixed(1)+'%':'—'],['statUp',all.length?up+' / '+all.length:'—']].forEach(([id,v])=>$(id).textContent=v);
+}
 function renderDirectory(){
  const chains=['All',...new Set(COINS.map(c=>c.chain))];
- const left=$('chainFilters').scrollLeft;$('chainFilters').innerHTML='';
- chains.forEach(chain=>{
-  const b=document.createElement('button');b.type='button';
-  b.className='chip'+(activeChain===chain?' active':'');
-  b.textContent=chain;
-  b.addEventListener('click',()=>{activeChain=chain;renderDirectory();});
-  $('chainFilters').append(b);
- });
- $('chainFilters').scrollLeft=left;
+ if($('chainSelect').value!==activeChain||!$('chainSelect').innerHTML){$('chainSelect').innerHTML=chains.map(c=>`<option>${c}</option>`).join('');$('chainSelect').value=activeChain;}
  const q=$('coinSearch').value.trim().toLowerCase();
- const filtered=COINS.filter(c=>(activeChain==='All'||c.chain===activeChain)&&(!q||c.name.toLowerCase().includes(q)||c.symbol.toLowerCase().includes(q)));
- $('coinGrid').innerHTML='';
- $('coinCount').textContent=`${filtered.length} of ${COINS.length} assets`;
- filtered.forEach(c=>{
-  const market=marketCache.get(c.symbol);
-  const b=document.createElement('button');b.type='button';b.className='row';
-  b.setAttribute('aria-label',`View ${c.name} ${c.symbol}`);
-  if(selectedChartCoin&&selectedChartCoin.symbol===c.symbol)b.classList.add('selected');
-  const asset=document.createElement('span');asset.className='coin-asset';
-    const details=document.createElement('span');details.className='coin-details';
-  const symbol=document.createElement('strong');symbol.textContent=c.symbol;
-  const name=document.createElement('small');name.textContent=c.name;
-  details.append(symbol,name);asset.append(details);
-  const chain=document.createElement('span');chain.className='coin-chain';chain.textContent=c.chain;
-  const price=document.createElement('span');price.className='coin-price';price.textContent=market?money(market.price):'—';
-  const change=document.createElement('span');
-  const pct=market?market.percent_change_24h:null;
-  change.className=pct>0?'up':pct<0?'down':'';
-  change.textContent=pct===null||pct===undefined?'—':`${pct>0?'+':''}${fmt(pct)}%`;
-  b.append(asset,chain,price,change);
-  b.addEventListener('click',()=>selectDirectoryCoin(c));
-  $('coinGrid').append(b);
+ const val=c=>{const m=marketCache.get(c.symbol);return m?m[sortKey]??null:null;};
+ let list=COINS.filter(c=>(activeChain==='All'||c.chain===activeChain)&&(!q||(c.name+' '+c.symbol).toLowerCase().includes(q)));
+ if(view==='favorites')list=list.filter(c=>favs.has(c.symbol));
+ const key=view==='gainers'||view==='losers'?'percent_change_24h':sortKey;
+ const dir=view==='gainers'?-1:view==='losers'?1:sortDir;
+ if(view==='gainers'||view==='losers')list=list.filter(c=>{const p=marketCache.get(c.symbol)?.percent_change_24h;return view==='gainers'?p>0:p<0;});
+ list.sort((a,b)=>{const x=marketCache.get(a.symbol)?.[key],y=marketCache.get(b.symbol)?.[key];if(x==null)return 1;if(y==null)return -1;return (x-y)*dir;});
+ const grid=$('coinGrid');grid.innerHTML='';grid.className=layout==='heat'?'heat':'';$('tableHead').hidden=layout==='heat';
+ $('coinCount').textContent=`${list.length} assets`;
+ list.forEach(c=>{
+  const m=marketCache.get(c.symbol)||{},p=m.percent_change_24h;
+  const open=()=>selectDirectoryCoin(c);
+  if(layout==='heat'){
+   const t=el('button','tile');t.type='button';
+   const alpha=Math.min(Math.abs(p||0)/8,1)*.55+.12;
+   t.style.background=p>0?`rgba(22,163,100,${alpha})`:p<0?`rgba(220,60,70,${alpha})`:'';
+   t.append(el('strong','',c.symbol),el('span','',pctText(p)));t.addEventListener('click',open);grid.append(t);return;
+  }
+  const row=el('div','row'+(selectedChartCoin?.symbol===c.symbol?' selected':''));row.tabIndex=0;row.setAttribute('role','button');
+  const star=el('button','star'+(favs.has(c.symbol)?' on':''),favs.has(c.symbol)?'★':'☆');star.type='button';star.setAttribute('aria-label','Favorite '+c.name);
+  star.addEventListener('click',e=>{e.stopPropagation();favs.has(c.symbol)?favs.delete(c.symbol):favs.add(c.symbol);localStorage.setItem('faircap_favs',JSON.stringify([...favs]));renderDirectory();});
+  const asset=el('span','asset');asset.append(el('strong','',c.symbol),el('small','',c.name));
+  const before=previous.get(c.symbol);
+  const price=el('span','price'+(before&&m.price>before?' flash-up':before&&m.price<before?' flash-down':''),money(m.price??null));
+  if(!marketCache.size&&marketLoading)price.className='price skeleton';
+  const day=el('span','');day.append(el('b','pill '+pctClass(p),pctText(p)));
+  row.append(star,asset,price,el('span','wide '+pctClass(m.percent_change_1h),pctText(m.percent_change_1h)),day,el('span','wide '+pctClass(m.percent_change_7d),pctText(m.percent_change_7d)),el('span','wide',money(m.market_cap??null)),el('span','wide',money(m.volume_24h??null)));
+  row.addEventListener('click',open);row.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===row)open();});
+  grid.append(row);
  });
- if(!filtered.length){
-  const empty=document.createElement('div');empty.className='empty';empty.textContent='No matching assets.';
-  $('coinGrid').append(empty);
- }
+ if(!list.length)grid.append(el('div','empty',view==='favorites'?'Tap a star to add a favorite.':!marketCache.size&&view!=='all'?'Prices are not loaded yet.':'No matching assets.'));
+ previous.clear();
 }
 function selectDirectoryCoin(c){
  ['price','tvl','revenue','holderRevenue','volume','liquidity','sourceNote','circulating','total'].forEach(id=>$(id).value='');
@@ -230,15 +246,23 @@ function loadBTW(){
   calculate();toast('Example loaded. Supply is unverified.');
 }
 function reset(){ids.forEach(id=>{if(['coinName','symbol','circulating','total','sourceType','lowMultiple','midMultiple','highMultiple'].includes(id))return;$(id).value='';});$('price').value='';$('coinName').value='';$('symbol').value='';$('circulating').value='';$('total').value='';$('sourceType').value='manual';$('sourceNote').value='';$('validation').textContent='';calculate();toast('Fields cleared');}
+const VIEWS=['markets','chart','valuation','tokenomics','tools','saved'];
+const scrolls={};let current='markets';
+const navKey=id=>id==='tokenomics'?'valuation':id;
+function moveInk(){const t=document.querySelector('.tab.active'),ink=$('ink');if(t){ink.style.width=t.offsetWidth+'px';ink.style.transform=`translateX(${t.offsetLeft}px)`;}}
 function showView(){
  const name=location.hash.replace('#view-','');
- const id=['markets','valuation','chart','tokenomics','saved'].includes(name)?name:'markets';
- document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.tab===id;t.classList.toggle('active',on);t.setAttribute('aria-current',on?'page':'false');});
- document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===id));
- window.scrollTo({top:0,behavior:'instant'});
+ const id=VIEWS.includes(name)?name:'markets';
+ scrolls[current]=window.scrollY;
+ const swap=()=>{
+  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.tab===navKey(id);t.classList.toggle('active',on);t.setAttribute('aria-current',on?'page':'false');});
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  moveInk();window.scrollTo({top:scrolls[id]||0,behavior:'instant'});current=id;
+ };
+ document.startViewTransition?document.startViewTransition(swap):swap();
 }
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash='view-'+t.dataset.tab;}));
-window.addEventListener('hashchange',showView);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(navKey(current)===t.dataset.tab)window.scrollTo({top:0,behavior:'smooth'});else location.hash='view-'+t.dataset.tab;}));
+window.addEventListener('hashchange',showView);window.addEventListener('resize',moveInk);
 function setTheme(light){document.body.classList.toggle('light',light);$('themeBtn').textContent=light?'Dark mode':'Light mode';}
 $('calculateBtn').addEventListener('click',calculate);$('saveBtn').addEventListener('click',saveCoin);$('exportBtn').addEventListener('click',exportCSV);$('loadBTW').addEventListener('click',loadBTW);$('resetBtn').addEventListener('click',reset);$('tokenomicsBtn').addEventListener('click',analyzeTokenomics);
 $('clearSaved').addEventListener('click',()=>{if(confirm('Delete all saved assets from this browser?')){localStorage.removeItem('faircap_saved');renderSaved();}});
@@ -248,4 +272,34 @@ $('refreshMarketBtn').addEventListener('click',refreshMarketData);
 renderDirectory();
 renderSaved();calculate();
 setTheme((localStorage.getItem('faircap_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))==='light');
-showView();refreshMarketData();
+
+function fillPickers(){
+ ['chartPick','toolAsset','cmpA','cmpB'].forEach((id,i)=>{const p=$(id);if(p.options.length)return;p.innerHTML=COINS.map(c=>`<option value="${c.symbol}">${c.symbol} · ${c.name}</option>`).join('');p.value=i===3?'ETH':'BTC';});
+}
+const out=(id,rows)=>$(id).innerHTML=rows.map(([k,v])=>`<div class="metric"><span>${k}</span><strong>${v}</strong></div>`).join('');
+function runTools(){
+ const m=marketCache.get($('toolAsset').value),target=num('targetCap');
+ const price=target>0&&m?.circulating_supply>0?target*1e9/m.circulating_supply:null;
+ out('capOut',[['Price now',money(m?.price??null)],['Price at target',money(price)],['Multiple',price&&m.price?(price/m.price).toFixed(2)+'x':'—']]);
+ const buy=num('pnlBuy'),sell=num('pnlSell'),amt=num('pnlAmount'),fee=(num('pnlFee')||0)/100;
+ const net=buy>0&&sell>0&&amt>0?amt/buy*(1-fee)*sell*(1-fee)-amt:null;
+ out('pnlOut',[['Profit or loss',money(net)],['Return',net===null?'—':pctText(net/amt*100)]]);
+ const cap=num('riskCap'),risk=num('riskPct'),entry=num('riskEntry'),stop=num('riskStop');
+ const units=cap>0&&risk>0&&entry>0&&stop>0&&entry!==stop?cap*risk/100/Math.abs(entry-stop):null;
+ out('riskOut',[['Amount at risk',money(cap>0&&risk>0?cap*risk/100:null)],['Position size',money(units&&units*entry)],['Units',fmt(units,6)]]);
+ const a=marketCache.get($('cmpA').value),b=marketCache.get($('cmpB').value);
+ const line=(l,k,f)=>`<tr><th>${l}</th><td>${f(a?.[k]??null)}</td><td>${f(b?.[k]??null)}</td></tr>`;
+ $('cmpOut').innerHTML=`<tr><th></th><th>${$('cmpA').value}</th><th>${$('cmpB').value}</th></tr>`+line('Price','price',money)+line('24h','percent_change_24h',pctText)+line('7d','percent_change_7d',pctText)+line('Market cap','market_cap',money)+line('24h volume','volume_24h',money);
+}
+function segment(id,attr,set){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('active',x===b));set(b.dataset[attr]);renderDirectory();});}
+segment('viewSeg','view',v=>view=v);segment('layoutSeg','layout',v=>layout=v);
+$('chainSelect').addEventListener('change',()=>{activeChain=$('chainSelect').value;renderDirectory();});
+$('tableHead').addEventListener('click',e=>{const k=e.target.dataset.sort;if(!k)return;sortDir=sortKey===k?-sortDir:-1;sortKey=k;view='all';[...$('viewSeg').children].forEach(x=>x.classList.toggle('active',x.dataset.view==='all'));renderDirectory();});
+$('tools').addEventListener('input',runTools);
+$('chartPick').addEventListener('change',()=>{const c=COINS.find(x=>x.symbol===$('chartPick').value);openCoinChart(c);renderDirectory();});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();location.hash='view-markets';setTimeout(()=>$('coinSearch').focus(),50);}});
+let touch=null;
+document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('input,select,.seg,.stats,table,.chart')?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+document.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2)return;const order=['markets','chart','valuation','tools','saved'],next=order[order.indexOf(navKey(current))+(dx<0?1:-1)];if(next)location.hash='view-'+next;},{passive:true});
+setInterval(()=>{if(!document.hidden)refreshMarketData();},300000);
+fillPickers();runTools();showView();renderStats();refreshMarketData();
