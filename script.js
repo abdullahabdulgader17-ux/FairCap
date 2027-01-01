@@ -8,6 +8,30 @@ let toastTimer;
 let marketCache = new Map();
 let marketUpdatedAt = null;
 let marketLoading = false;
+let selectedChartCoin = null;
+function tradingViewSymbol(symbol){
+ const aliases={BTC:'BTCUSDT',ETH:'ETHUSDT',BNB:'BNBUSDT',XRP:'XRPUSDT',SOL:'SOLUSDT',USDT:'USDTUSD',USDC:'USDCUSDT',DOGE:'DOGEUSDT',ADA:'ADAUSDT',TRX:'TRXUSDT',AVAX:'AVAXUSDT',LINK:'LINKUSDT',TON:'TONUSDT',SHIB:'SHIBUSDT',DOT:'DOTUSDT',BCH:'BCHUSDT',LTC:'LTCUSDT',UNI:'UNIUSDT',SUI:'SUIUSDT',NEAR:'NEARUSDT',APT:'APTUSDT',ICP:'ICPUSDT',ETC:'ETCUSDT',XLM:'XLMUSDT',XMR:'XMRUSDT',AAVE:'AAVEUSDT',PEPE:'PEPEUSDT',RENDER:'RENDERUSDT',ARB:'ARBUSDT',OP:'OPUSDT',POL:'POLUSDT',INJ:'INJUSDT',TIA:'TIAUSDT',FIL:'FILUSDT',GRT:'GRTUSDT',FTM:'FTMUSDT',MKR:'MKRUSDT',ONDO:'ONDOUSDT',JUP:'JUPUSDT',WIF:'WIFUSDT',BONK:'BONKUSDT',WLD:'WLDUSDT',MNT:'MNTUSDT',SEI:'SEIUSDT',KAS:'KASUSDT',ALGO:'ALGOUSDT',HBAR:'HBARUSDT',VET:'VETUSDT',BTW:'BTWUSDT',AIXBT:'AIXBTUSDT'};
+ return aliases[String(symbol||'').toUpperCase()]||`${String(symbol||'').toUpperCase()}USDT`;
+}
+function openCoinChart(coin){
+ selectedChartCoin=coin;
+ const market=marketCache.get(coin.symbol);
+ $('chartTitle').textContent=`مخطط ${coin.name}`;
+ $('chartSymbol').textContent=`${coin.symbol} / USDT · Binance`;
+ $('chartCoinName').textContent=`${coin.symbol} — ${coin.name}`;
+ $('chartCoinPrice').textContent=market&&market.price!==null?`السعر: ${money(market.price)}`:'السعر: غير متاح';
+ const wrap=$('chartFrameWrap');
+ wrap.innerHTML='';
+ const frame=document.createElement('iframe');
+ const tvSymbol='BINANCE:'+tradingViewSymbol(coin.symbol);
+ const params=new URLSearchParams({symbol:tvSymbol,interval:'60',theme:document.body.classList.contains('light')?'light':'dark',style:'1',locale:'en',toolbar_bg:document.body.classList.contains('light')?'#f1f3f6':'#0b1220',enable_publishing:'false',hide_top_toolbar:'false',hide_legend:'false',save_image:'false',withdateranges:'true',hide_side_toolbar:'false',allow_symbol_change:'true'});
+ frame.src='https://www.tradingview.com/widgetembed/?'+params.toString();
+ frame.title=`TradingView chart for ${coin.symbol}`;
+ frame.loading='lazy';
+ frame.referrerPolicy='origin';
+ wrap.append(frame);
+}
+
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
 
 const COINS = [
@@ -90,8 +114,11 @@ function selectDirectoryCoin(c){
  ['price','tvl','revenue','holderRevenue','volume','liquidity','sourceNote'].forEach(id=>$(id).value='');
  $('circulating').value='';$('total').value='';$('sourceType').value='manual';
  const loaded=applyMarketData(c);
- document.querySelector('[data-tab="valuation"]').click();calculate();toast(loaded?`تم تحميل بيانات السوق لـ ${c.symbol} — أكمل بيانات المشروع`: `تم اختيار ${c.symbol}`);
- $('coinName').scrollIntoView({behavior:'smooth',block:'center'});
+ calculate();
+ openCoinChart(c);
+ document.querySelector('[data-tab="chart"]').click();
+ toast(loaded?`已打开 ${c.symbol} 的价格图表`: `已打开 ${c.symbol} 图表`);
+ $('chartTitle').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function getData(){const d={};ids.forEach(id=>d[id]=['sourceType','sourceNote','coinName','symbol','chain'].includes(id)?$(id).value:num(id));return d;}
 function validate(d){
@@ -187,7 +214,7 @@ function reset(){ids.forEach(id=>{if(['coinName','symbol','circulating','total',
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active');}));
 $('calculateBtn').addEventListener('click',calculate);$('saveBtn').addEventListener('click',saveCoin);$('exportBtn').addEventListener('click',exportCSV);$('loadBTW').addEventListener('click',loadBTW);$('resetBtn').addEventListener('click',reset);$('tokenomicsBtn').addEventListener('click',analyzeTokenomics);
 $('clearSaved').addEventListener('click',()=>{if(confirm('حذف جميع العملات المحفوظة من هذا المتصفح؟')){localStorage.removeItem('faircap_saved');renderSaved();}});
-$('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');$('themeBtn').textContent=document.body.classList.contains('light')?'الوضع الداكن':'الوضع الفاتح';});
+$('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('light');$('themeBtn').textContent=document.body.classList.contains('light')?'الوضع الداكن':'الوضع الفاتح';if(selectedChartCoin)openCoinChart(selectedChartCoin);});
 $('coinSearch').addEventListener('input',renderDirectory);
 $('refreshMarketBtn').addEventListener('click',refreshMarketData);
 renderDirectory();
