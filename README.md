@@ -1,4 +1,4 @@
-FairCap v0.7
+FairCap v0.8
 
-English interface, new design, mobile bottom navigation.
+New markets table, favorites, heatmap, tools, comparison and smoother navigation.
 To deploy, replace index.html, style.css and script.js in Cloudflare.
