@@ -1,96 +1,157 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FairCap</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>FairCap — Crypto Valuation Research</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="FairCap">
+      <span class="brand-mark">F</span><span>FAIR<span class="accent">CAP</span></span>
+    </a>
+    <div class="top-actions">
+      <span class="version">v0.4</span>
+      <button id="themeBtn" class="ghost small" type="button">الوضع الفاتح</button>
+    </div>
+  </header>
 
-  <main>
-    <header>
-      <div class="brand">FAIRCAP / RESEARCH</div>
-      <h1>محطة تقييم العملات</h1>
-      <p>منصة تحليل وتقييم العملات الرقمية</p>
-    </header>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">INDEPENDENT CRYPTO RESEARCH</div>
+        <h1>تقييم العملات الرقمية</h1>
+      </div>
+      <div class="hero-note"><span class="pulse"></span> FAIRCAP RESEARCH</div>
+    </section>
 
-    <section class="card">
-      <h2>بيانات العملة</h2>
+    <section class="coin-directory panel" aria-label="دليل العملات">
+      <div class="section-head directory-head">
+        <div><div class="eyebrow">50 ASSETS</div><h2>اختر العملة</h2></div>
+        <div class="directory-tools"><label class="search-wrap"><span>بحث</span><input id="coinSearch" type="search" placeholder="اسم العملة أو الرمز"></label><button id="refreshMarketBtn" class="primary" type="button">تحديث الأسعار</button></div>
+      </div>
+      <div id="chainFilters" class="chain-filters" aria-label="تصفية حسب الشبكة"></div>
+      <div class="directory-meta"><span id="coinCount">50 عملة</span><span id="marketStatus" role="status">بيانات السوق لم تُحمّل بعد</span></div>
+      <div id="coinGrid" class="coin-grid"></div><details class="license-note"><summary>مصدر البيانات والترخيص</summary><p>بيانات السوق من CoinPaprika. تحقق من شروط الترخيص قبل الاستخدام التجاري أو عرض البيانات للعامة. <a href="https://coinpaprika.com/api/pricing" target="_blank" rel="noopener">تفاصيل الخطط</a>.</p></details>
+    </section>
 
-      <div class="grid">
-        <div>
-          <label>الرمز</label>
-          <input id="symbol" value="BTW">
-        </div>
+    <nav class="tabs" aria-label="أقسام المنصة">
+      <button class="tab active" data-tab="valuation">التقييم</button>
+      <button class="tab" data-tab="tokenomics">Tokenomics</button>
+      <button class="tab" data-tab="saved">المحفوظات <span id="savedCount">0</span></button>
+    </nav>
 
-        <div>
-          <label>السعر بالدولار</label>
-          <input id="price" type="number" value="0.069">
-        </div>
-
-        <div>
-          <label>المعروض المتداول</label>
-          <input id="circulating" type="number" value="3110000000">
-        </div>
-
-        <div>
-          <label>إجمالي المعروض</label>
-          <input id="total" type="number" value="10000000000">
-        </div>
-
-        <div>
-          <label>TVL بالدولار</label>
-          <input id="tvl" type="number" value="23430000">
-        </div>
-
-        <div>
-          <label>الإيرادات السنوية</label>
-          <input id="revenue" type="number" value="0">
+    <section id="valuation" class="tab-panel active">
+      <div class="section-head">
+        <div><div class="eyebrow">01 / MARKET DATA</div><h2>بيانات العملة</h2></div>
+        <div class="actions">
+          <button id="loadBTW" class="secondary" type="button">قالب BTW</button>
+          <button id="resetBtn" class="ghost" type="button">مسح</button>
         </div>
       </div>
 
-      <button id="calculate">احسب المؤشرات</button>
-    </section>
-
-    <section class="card">
-      <h2 id="resultTitle">نتائج BTW</h2>
-
-      <div class="grid">
-        <div class="metric">
-          <span>Market Cap</span>
-          <strong id="marketCap">—</strong>
+      <div class="layout">
+        <div class="panel">
+          <h3>البيانات الأساسية</h3>
+          <div class="field-grid">
+            <label class="wide">اسم العملة / المشروع<input id="coinName" value="BTW — Bitway" placeholder="مثال: Bitway"></label>
+            <label>الرمز<input id="symbol" value="BTW" placeholder="BTC"></label>
+            <label>الشبكة / السلسلة<input id="chain" value="BNB Chain" placeholder="Ethereum"></label>
+            <label>السعر بالدولار<input id="price" type="number" min="0" step="any" placeholder="0.00"></label>
+            <label>المعروض المتداول<input id="circulating" type="number" min="0" step="any" value="3110000000"></label>
+            <label>إجمالي المعروض<input id="total" type="number" min="0" step="any" value="10000000000"></label>
+            <label>القيمة المقفلة TVL ($)<input id="tvl" type="number" min="0" step="any" placeholder="مثال: 23000000"></label>
+            <label>إيرادات المشروع السنوية ($)<input id="revenue" type="number" min="0" step="any" placeholder="أدخل إيراداً سنوياً موثقاً"></label>
+            <label>إيراد حاملي الرمز سنوياً ($)<input id="holderRevenue" type="number" min="0" step="any" placeholder="0 إذا لا يوجد"></label>
+            <label>حجم التداول اليومي ($)<input id="volume" type="number" min="0" step="any" placeholder="اختياري"></label>
+            <label>السيولة المتاحة ($)<input id="liquidity" type="number" min="0" step="any" placeholder="اختياري"></label>
+          </div>
+          <div class="field-grid compact">
+            <label class="wide">مصدر البيانات
+              <select id="sourceType">
+                <option value="manual">مدخلة يدوياً — لم يتم التحقق</option>
+                <option value="aggregator">من منصة بيانات — تحتاج مراجعة</option>
+                <option value="onchain">تم التحقق منها على السلسلة</option>
+              </select>
+            </label>
+            <label class="wide">رابط المصدر / ملاحظة<input id="sourceNote" placeholder="ضع رابطاً أو اسم المصدر وتاريخ البيانات"></label>
+          </div>
+          <p class="hint">السعر والقيمة السوقية والحجم والمعروض تُجلب من CoinPaprika عند طلب التحديث. TVL والإيرادات وبيانات حاملي الرمز تحتاج إدخالاً ومصادر مستقلة.</p>
+          <div id="validation" class="validation" role="status"></div>
+          <div class="button-row">
+            <button id="calculateBtn" class="primary" type="button">احسب</button>
+            <button id="saveBtn" class="secondary" type="button">حفظ</button>
+            <button id="exportBtn" class="ghost" type="button">تصدير</button>
+          </div>
         </div>
 
-        <div class="metric">
-          <span>FDV</span>
-          <strong id="fdv">—</strong>
-        </div>
+        <aside class="panel summary-panel">
+          <div class="eyebrow">FAIRCAP SNAPSHOT</div>
+          <h3 id="summaryName">BTW — Bitway</h3>
+          <div class="status-line"><span class="status-dot"></span><span id="dataStatus">بيانات غير متحقق منها</span></div>
+          <div class="metric big"><span>القيمة السوقية Market Cap</span><strong id="marketCap">—</strong></div>
+          <div class="metric"><span>التقييم الكامل FDV</span><strong id="fdv">—</strong></div>
+          <div class="metric"><span>المعروض المتداول</span><strong id="circPct">—</strong></div>
+          <div class="metric"><span>Market Cap / TVL</span><strong id="mcapTvl">—</strong></div>
+          <div class="metric"><span>إيراد حاملي الرمز</span><strong id="holderCapture">—</strong></div>
+          <div class="confidence">
+            <div class="confidence-head"><span>اكتمال البيانات</span><strong id="confidence">—</strong></div>
+            <div class="bar"><span id="confidenceBar"></span></div>
+            <small>هذه درجة اكتمال المدخلات وليست ضماناً لصحة التقييم.</small>
+          </div>
+        </aside>
+      </div>
 
-        <div class="metric">
-          <span>المعروض المتداول %</span>
-          <strong id="floatPct">—</strong>
+      <div class="section-head results-head">
+        <div><div class="eyebrow">02 / VALUATION MODEL</div><h2>القيمة التقديرية</h2></div>
+        <span class="muted">تقدير مشروط بالمدخلات والمضاعفات</span>
+      </div>
+      <div class="panel model-panel">
+        <div class="field-grid multiples">
+          <label>مضاعف الإيرادات — متحفظ<input id="lowMultiple" type="number" min="0" step="0.1" value="5"></label>
+          <label>مضاعف الإيرادات — متوسط<input id="midMultiple" type="number" min="0" step="0.1" value="10"></label>
+          <label>مضاعف الإيرادات — متفائل<input id="highMultiple" type="number" min="0" step="0.1" value="20"></label>
         </div>
-
-        <div class="metric">
-          <span>Market Cap / TVL</span>
-          <strong id="mcapTvl">—</strong>
+        <p class="hint">المضاعفات أعلاه افتراضات يدوية قابلة للتعديل وليست متوسطات سوقية مثبتة. لا يصدر النموذج قيمة عادلة إذا لم تدخل إيرادات سنوية.</p>
+        <div class="scenario-grid">
+          <article class="scenario"><span>متحفظ</span><strong id="lowValue">—</strong><small id="lowGap">أدخل الإيرادات أولاً</small></article>
+          <article class="scenario featured"><span>متوسط</span><strong id="midValue">—</strong><small id="midGap">أدخل الإيرادات أولاً</small></article>
+          <article class="scenario"><span>متفائل</span><strong id="highValue">—</strong><small id="highGap">أدخل الإيرادات أولاً</small></article>
         </div>
+        <div class="disclaimer" id="modelNote">هذه السيناريوهات ليست توصية تداول، ولا تمثل قيمة عادلة موثوقة دون التحقق من الإيرادات والمضاعفات ومقارنة مشاريع مماثلة.</div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>ملاحظات FairCap</h2>
-      <p id="warning">
-        هذه حسابات أولية وليست قيمة عادلة للعملة.
-      </p>
+    <section id="tokenomics" class="tab-panel">
+      <div class="section-head"><div><div class="eyebrow">03 / TOKENOMICS</div><h2>Tokenomics</h2></div></div>
+      <div class="panel">
+        <div class="field-grid">
+          <label>نسبة الفريق من المعروض %<input id="teamPct" type="number" min="0" max="100" step="any" placeholder="مثال: 20"></label>
+          <label>نسبة المستثمرين %<input id="investorPct" type="number" min="0" max="100" step="any" placeholder="مثال: 16.33"></label>
+          <label>نسبة المجتمع %<input id="communityPct" type="number" min="0" max="100" step="any" placeholder="مثال: 26.67"></label>
+          <label>نسبة النظام البيئي %<input id="ecosystemPct" type="number" min="0" max="100" step="any" placeholder="مثال: 20"></label>
+          <label>أكبر 10 محافظ %<input id="top10Pct" type="number" min="0" max="100" step="any" placeholder="اختياري"></label>
+          <label>كمية فتح قريبة (30 يوماً)<input id="unlockAmount" type="number" min="0" step="any" placeholder="اختياري"></label>
+          <label>أيام حتى الفتح<input id="unlockDays" type="number" min="0" step="1" placeholder="اختياري"></label>
+        </div>
+        <div class="button-row"><button id="tokenomicsBtn" class="primary" type="button">تحليل</button></div>
+        <div id="tokenomicsResult" class="analysis-result">أدخل البيانات ثم اضغط تحليل Tokenomics.</div>
+      </div>
     </section>
 
-    <footer>FairCap Prototype v0.1</footer>
+    <section id="saved" class="tab-panel">
+      <div class="section-head"><div><div class="eyebrow">04 / WATCHLIST</div><h2>العملات المحفوظة</h2></div><button id="clearSaved" class="ghost" type="button">حذف الكل</button></div>
+      <div id="savedList" class="saved-list"><div class="empty">لا توجد عملات محفوظة بعد.</div></div>
+    </section>
+
+    <footer>
+      <strong>FairCap</strong> · Research, not financial advice.
+      <span>بيانات السوق: <a href="https://coinpaprika.com" target="_blank" rel="noopener">Powered by CoinPaprika</a>. الحفظ محلي في المتصفح.</span>
+    </footer>
   </main>
-
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
-
